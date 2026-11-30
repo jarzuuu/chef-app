@@ -1,7 +1,10 @@
 // =====================================================================
 // CHEF — start aplikacji, logowanie, dom, nawigacja
 // =====================================================================
-import { SUPABASE_URL, SUPABASE_KEY, APP_VERSION } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+
+// Wersja aplikacji (config.js zostaje nietknięty przy aktualizacjach)
+const APP_VERSION = '0.3.0';
 import * as db from './db.js';
 import * as sync from './sync.js';
 import { h, icon, chefHat, toast, fmtAgo, errText } from './ui.js';
@@ -376,7 +379,7 @@ async function renderTab() {
   const scr = screens[app.tab];
   if (!scr || !mainEl) return;
   const node = await scr.render(app);
-  if (app.tab && screens[app.tab] === scr) {
+  if (app.tab && screens[app.tab] === scr && mainEl.firstChild !== node) {
     mainEl.replaceChildren(node);
   }
 }

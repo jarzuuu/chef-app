@@ -8,6 +8,7 @@ import * as db from './db.js';
 import * as sync from './sync.js';
 import { h, icon, toast, fmtAgo, errText } from './ui.js';
 import { signOut, stepper, refreshHousehold, info } from './app.js';
+import { lista } from './list.js';
 
 const SLOT_OPTIONS = ['śniadanie', 'drugie śniadanie', 'obiad', 'podwieczorek', 'kolacja'];
 
@@ -64,21 +65,6 @@ const przepisy = {
     return h('div',
       pageHead('Przepisy', n ? `${n} w bazie` : 'Baza jest jeszcze pusta'),
       soon('Tu będą Wasze przepisy: ręczne i z Lidlomixa, import JSON z Gema, kalorie na porcję.', 5),
-    );
-  },
-};
-
-// ---------------------------------------------------------------------
-// LISTA — zaślepka
-// ---------------------------------------------------------------------
-
-const lista = {
-  tables: ['shopping_items'],
-  async render() {
-    const items = (await db.getAll('shopping_items')).filter((i) => !i.checked);
-    return h('div',
-      pageHead('Lista zakupów', items.length ? `${items.length} do kupienia` : 'Pusto — nic do kupienia'),
-      soon('Tu będzie wspólna lista: działy sklepu, układy Biedronka / Lidl, ulubione, działanie offline.', 3),
     );
   },
 };

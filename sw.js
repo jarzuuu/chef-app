@@ -5,7 +5,7 @@
 //  * zapytania do Supabase (dane, logowanie, realtime): NIGDY nie są cache'owane
 // Przy większych zmianach podbij VERSION — stare pliki zostaną usunięte.
 // =====================================================================
-const VERSION = 'chef-v0.2.0';
+const VERSION = 'chef-v0.3.0';
 
 const SHELL = [
   './',
@@ -18,6 +18,7 @@ const SHELL = [
   './js/sync.js',
   './js/ui.js',
   './js/screens.js',
+  './js/list.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/apple-touch-icon.png',

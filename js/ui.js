@@ -60,6 +60,30 @@ export function chefHat(size = 34) {
   return span;
 }
 
+// Panel wysuwany od dołu (zamiast okienek). Zwraca { close, el }.
+export function sheet(title, body, { onClose } = {}) {
+  const back = h('div.sheet-back');
+  const close = () => {
+    if (!back.isConnected) return;
+    back.classList.remove('open');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => back.remove(), 220);
+    onClose?.();
+  };
+  const onKey = (e) => e.key === 'Escape' && close();
+  const panel = h('div.sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('div.sheet-grip'),
+    h('div.sheet-head', h('h3', title), h('button.x', { type: 'button', 'aria-label': 'Zamknij', onclick: close }, '×')),
+    h('div.sheet-body', body),
+  );
+  back.append(panel);
+  back.addEventListener('click', (e) => e.target === back && close());
+  document.addEventListener('keydown', onKey);
+  document.body.append(back);
+  requestAnimationFrame(() => back.classList.add('open'));
+  return { close, el: panel };
+}
+
 let toastTimer = null;
 export function toast(text, { action, onAction, ms = 3500 } = {}) {
   let el = document.getElementById('toast');
