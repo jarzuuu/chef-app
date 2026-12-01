@@ -9,6 +9,8 @@ import * as sync from './sync.js';
 import { h, icon, toast, fmtAgo, errText } from './ui.js';
 import { signOut, stepper, refreshHousehold, info } from './app.js';
 import { lista } from './list.js';
+import { spizarnia } from './pantry.js';
+import { przepisy } from './recipes.js';
 
 const SLOT_OPTIONS = ['śniadanie', 'drugie śniadanie', 'obiad', 'podwieczorek', 'kolacja'];
 
@@ -50,53 +52,6 @@ const tydzien = {
         )),
       ),
       soon('Tu ułożysz posiłki na tydzień, ręcznie albo z podpowiedzią AI.', 6),
-    );
-  },
-};
-
-// ---------------------------------------------------------------------
-// PRZEPISY — zaślepka
-// ---------------------------------------------------------------------
-
-const przepisy = {
-  tables: ['recipes'],
-  async render() {
-    const n = (await db.getAll('recipes')).length;
-    return h('div',
-      pageHead('Przepisy', n ? `${n} w bazie` : 'Baza jest jeszcze pusta'),
-      soon('Tu będą Wasze przepisy: ręczne i z Lidlomixa, import JSON z Gema, kalorie na porcję.', 5),
-    );
-  },
-};
-
-// ---------------------------------------------------------------------
-// SPIŻARNIA — podgląd produktów (test: zmień produkt w Supabase → zmienia się tu na żywo)
-// ---------------------------------------------------------------------
-
-const spizarnia = {
-  tables: ['products', 'categories'],
-  async render() {
-    const [products, categories] = await Promise.all([db.getAll('products'), db.getAll('categories')]);
-    if (!products.length) {
-      return h('div', pageHead('Spiżarnia'), h('div.card.soon', h('p', 'Pobieram produkty…'), h('p.muted.small', 'Jeśli to trwa długo, sprawdź połączenie w zakładce Dom.')));
-    }
-    const byCat = new Map();
-    for (const c of categories.sort((a, b) => a.sort - b.sort)) byCat.set(c.id, { c, items: [] });
-    const other = { c: { name: 'Bez działu', icon: '📦' }, items: [] };
-    for (const p of products) (byCat.get(p.category_id) || other).items.push(p);
-    const groups = [...byCat.values(), other].filter((g) => g.items.length);
-    const fmt = (v) => (v == null ? '–' : Number(v).toLocaleString('pl-PL'));
-
-    return h('div',
-      pageHead('Spiżarnia', `${products.length} produktów · wartości na 100 g / 100 ml`),
-      groups.map((g) => h('section.card.group',
-        h('h3', h('span.cat-ico', g.c.icon || '•'), g.c.name, h('small', String(g.items.length))),
-        h('ul.plist', g.items.sort((a, b) => a.name.localeCompare(b.name, 'pl')).map((p) => h('li',
-          h('span.pname', p.name),
-          h('span.macro', p.kcal == null ? 'bez kcal' : `${fmt(p.kcal)} kcal · B ${fmt(p.protein)} · T ${fmt(p.fat)} · W ${fmt(p.carbs)}`),
-        ))),
-      )),
-      h('p.muted.small.center', 'Edycja produktów i działów pojawi się w kroku 4.'),
     );
   },
 };

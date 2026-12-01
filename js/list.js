@@ -117,6 +117,23 @@ function findProduct(name) {
   return cache.products.find((p) => norm(p.name) === n || (p.aliases || []).some((a) => norm(a) === n)) || null;
 }
 
+// „mleko bez laktozy” → produkt „mleko” + dopisek „bez laktozy”
+// (najdłuższa nazwa/inna nazwa produktu, od której zaczyna się wpis)
+function matchWithNote(name) {
+  const exact = findProduct(name);
+  if (exact) return { product: exact, note: null };
+  const n = norm(name);
+  let best = null;
+  for (const p of cache.products) {
+    for (const cand of [p.name, ...(p.aliases || [])].map(norm)) {
+      if (cand.length >= 3 && n.startsWith(cand + ' ') && (!best || cand.length > best.len)) {
+        best = { product: p, len: cand.length, note: name.trim().slice(cand.length).trim() };
+      }
+    }
+  }
+  return best ? { product: best.product, note: best.note } : { product: null, note: null };
+}
+
 function suggestions(text) {
   const n = norm(parseEntry(text).name);
   if (!n) return [];
@@ -178,18 +195,22 @@ function groupItems(items) {
 // ---------------------------------------------------------------------
 
 // rows: [{ name, product_id?, qty?, unit?, note?, category_id?, source_recipe_id?, source_plan_id? }]
-export async function addToList(rows) {
-  if (!cache.products.length) await load();
+export async function addToList(rows, ctx) {
+  if (ctx) app = ctx;
+  await load();
   const pm = productMap();
   for (const r of rows) {
-    const p = r.product_id ? pm.get(r.product_id) : findProduct(r.name);
+    let p = r.product_id ? pm.get(r.product_id) : null;
+    let autoNote = null;
+    if (!p) ({ product: p, note: autoNote } = matchWithNote(r.name));
+    const note = r.note !== undefined && r.note !== null && r.note !== '' ? r.note : autoNote || p?.shop_note || null;
     await db.save('shopping_items', {
       name: (p?.name || r.name).slice(0, 80),
       product_id: p?.id || null,
       category_id: r.category_id || p?.category_id || null,
       qty: r.qty > 0 ? r.qty : null,
       unit: r.qty > 0 ? r.unit || null : null,
-      note: r.note || null,
+      note: note ? String(note).slice(0, 200) : null,
       source_recipe_id: r.source_recipe_id || null,
       source_plan_id: r.source_plan_id || null,
       checked: false,
@@ -197,6 +218,14 @@ export async function addToList(rows) {
       created_by: app?.user?.id || null,
     }, app.hid);
   }
+}
+
+// Usuń z listy wszystkie niekupione wpisy produktu (np. drugie dotknięcie ✓ w Spiżarni)
+export async function removeProductFromList(productId, ctx) {
+  if (ctx) app = ctx;
+  const items = (await db.getAll('shopping_items')).filter((i) => i.product_id === productId && !i.checked);
+  for (const it of items) await db.remove('shopping_items', it.id, app.hid);
+  return items;
 }
 
 async function setChecked(items, checked) {
@@ -446,22 +475,30 @@ function openEdit(g) {
         onclick: async () => {
           const newName = nameIn.value.trim() || g.name;
           const category_id = catSel.value || null;
+          // Zmiana nazwy = inny produkt (np. „mleko 2%” → „mleko bez laktozy”).
+          // Szukamy go w bazie; jeśli go nie ma, pozycja staje się wpisem własnym.
+          const renamed = norm(newName) !== norm(g.name);
+          const match = renamed ? matchWithNote(newName) : { product: g.product, note: null };
+          const product = match.product;
+          const kept = [];
           for (const r of rows) {
             if (r.isRemoved()) { await db.remove('shopping_items', r.it.id, app.hid); continue; }
             const qty = r.q.value === '' ? null : Number(r.q.value);
+            kept.push(r.it);
             await db.save('shopping_items', {
               id: r.it.id,
-              name: newName.slice(0, 80),
+              name: (product?.name || newName).slice(0, 80),
+              product_id: product?.id || null,
               qty: qty > 0 ? qty : null,
               unit: qty > 0 ? r.u.value || null : null,
-              note: r.n.value.trim() || null,
-              category_id,
+              note: (r.n.value.trim() || match.note || '').slice(0, 200) || null,
+              category_id: category_id || product?.category_id || null,
             }, app.hid);
           }
           // Zapamiętaj dział i ulubione w produkcie — następnym razem będzie od razu dobrze
-          const catChanged = category_id !== (g.product?.category_id || null);
-          const favChanged = fav !== !!g.product?.favorite;
-          if (category_id && (catChanged || !g.product) || favChanged) {
+          const catChanged = category_id !== (product?.category_id || null);
+          const favChanged = fav !== !!product?.favorite;
+          if (kept.length && ((category_id && (catChanged || !product)) || favChanged)) {
             const patch = {};
             if (category_id && catChanged) patch.category_id = category_id;
             if (favChanged) {
@@ -471,7 +508,7 @@ function openEdit(g) {
                 patch.fav_sort = maxSort + 1;
               }
             }
-            await ensureProduct({ ...g, name: newName }, patch);
+            await ensureProduct({ name: newName, product, items: kept }, patch);
           }
           s.close();
         },
