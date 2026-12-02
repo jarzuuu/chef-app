@@ -528,3 +528,49 @@ ol.steps li::marker { font-weight: 700; color: var(--pink-ink); }
 .mono { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
 .howto { margin: 0; padding-left: 20px; color: var(--ink-2); }
 [hidden] { display: none !important; }
+
+/* =====================================================================
+   TYDZIEŃ
+   ===================================================================== */
+
+.week-nav { display: flex; gap: 6px; margin-bottom: 12px; }
+.week-nav .btn { min-width: 44px; padding: 0 12px; }
+.week-nav .btn.on { background: var(--blue); border-color: var(--blue-ink); color: var(--blue-ink); }
+.week-nav .grow { flex: 1; }
+.wk-day { padding: 12px 14px 6px; border-left: 5px solid var(--blue); }
+.wk-day.today { box-shadow: 0 0 0 2px var(--blue-ink), var(--shadow); }
+.wk-day.past { opacity: .72; }
+.wk-day h3 { margin-bottom: 6px; }
+.wk-dname { text-transform: capitalize; }
+.wk-day h3 small { margin-left: 0; font: 500 .85rem var(--sans); color: var(--ink-3); }
+.badge.now { background: var(--blue-ink); border-color: var(--blue-ink); color: var(--sheet); margin-left: auto; }
+.wk-slot { padding: 6px 0 8px; border-top: 1px dashed var(--line); }
+.wk-slot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.slot-label { color: var(--ink-3); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+.add-mini.small { width: 30px; height: 30px; font-size: 1.1rem; }
+.wk-empty { width: 100%; text-align: left; border: 1.5px dashed var(--line); background: none; color: var(--ink-3); border-radius: 10px; padding: 9px 12px; }
+.entry { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper-2); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; border-left: 4px solid var(--blue-ink); }
+.entry.leftover { border-left-color: var(--yellow-ink); background: color-mix(in srgb, var(--yellow) 18%, var(--sheet)); }
+.entry.aud-kids { border-left-color: var(--pink-ink); }
+.entry.aud-adults { border-left-color: var(--lilac-ink); }
+.entry-title { font-weight: 600; }
+.entry-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .8rem; color: var(--ink-2); }
+.entry-note { font-size: .8rem; color: var(--ink-3); font-style: italic; }
+.badge.left { background: var(--yellow); border-color: var(--yellow-ink); color: var(--yellow-ink); }
+.badge.aud { background: var(--pink); border-color: var(--pink-ink); color: var(--pink-ink); }
+.aud-adults .badge.aud { background: var(--lilac); border-color: var(--lilac-ink); color: var(--lilac-ink); }
+.badge.onlist { background: var(--green); border-color: var(--green-ink); color: var(--green-ink); }
+
+.seg-n3 { grid-template-columns: repeat(3, 1fr); }
+.pick-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; margin-top: 6px; }
+.pick { display: flex; flex-direction: column; text-align: left; border: 1px solid var(--line); background: var(--paper-2); border-radius: 10px; padding: 9px 12px; }
+.pick.on { border-color: var(--blue-ink); background: color-mix(in srgb, var(--blue) 45%, var(--sheet)); }
+.pick-name { font-weight: 600; }
+.pick small { color: var(--ink-3); }
+.wk-pick { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.wk-pick-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.wk-pick-row input { width: 22px; height: 22px; flex: none; accent-color: var(--blue-ink); }
+.wk-pick-row small { color: var(--ink-3); }
+.wk-ing { grid-template-columns: 1fr auto; }
+.wk-ing.off .wk-qty { visibility: visible; }
+.wk-qty { font-weight: 700; color: var(--green-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }

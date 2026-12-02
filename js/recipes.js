@@ -601,3 +601,10 @@ export const przepisy = {
     return rootEl;
   },
 };
+
+// Z innych ekranów (np. grafik): ustaw kontekst i otwórz okno „Dodaj do listy”
+export async function openAddToListFor(r, servings, ctx, extra = {}) {
+  app = ctx;
+  await load();
+  openAddToList(r, servings, extra);
+}

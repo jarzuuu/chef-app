@@ -11,6 +11,7 @@ import { signOut, stepper, refreshHousehold, info } from './app.js';
 import { lista } from './list.js';
 import { spizarnia } from './pantry.js';
 import { przepisy } from './recipes.js';
+import { tydzien } from './week.js';
 
 const SLOT_OPTIONS = ['śniadanie', 'drugie śniadanie', 'obiad', 'podwieczorek', 'kolacja'];
 
@@ -21,40 +22,6 @@ function pageHead(title, sub) {
 function soon(text, step) {
   return h('div.card.soon', h('p', text), h('p.muted.small', `Pojawi się w kroku ${step}.`));
 }
-
-// ---------------------------------------------------------------------
-// TYDZIEŃ — na razie szkic tygodnia (prawdziwy grafik w kroku 6)
-// ---------------------------------------------------------------------
-
-function mondayOf(d) {
-  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-  return x;
-}
-
-const tydzien = {
-  tables: ['meal_plan'],
-  async render(app) {
-    const slots = app.household?.meal_slots?.length ? app.household.meal_slots : ['obiad'];
-    const mon = mondayOf(new Date());
-    const todayStr = new Date().toDateString();
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(mon);
-      d.setDate(mon.getDate() + i);
-      return d;
-    });
-    return h('div',
-      pageHead('Ten tydzień', `${days[0].toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })} – ${days[6].toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}`),
-      h('div.week',
-        days.map((d) => h(`div.day${d.toDateString() === todayStr ? '.today' : ''}`,
-          h('div.day-name', d.toLocaleDateString('pl-PL', { weekday: 'long' }), h('small', d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }))),
-          slots.map((s) => h('div.slot', h('span.slot-label', s), h('span.slot-empty', '—'))),
-        )),
-      ),
-      soon('Tu ułożysz posiłki na tydzień, ręcznie albo z podpowiedzią AI.', 6),
-    );
-  },
-};
 
 // ---------------------------------------------------------------------
 // DOM — ustawienia gospodarstwa, zaproszenie, synchronizacja, konto
