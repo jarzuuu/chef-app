@@ -100,7 +100,7 @@ const dom = {
     });
     const prefsCard = h('section.card',
       h('h3', 'Upodobania domu'),
-      h('p.muted.small', 'Z tego skorzysta asystent grafiku (krok 7). Piszcie normalnie, jak do człowieka.'),
+      h('p.muted.small', 'Z tego korzysta asystent grafiku („Zaplanuj z AI” w zakładce Tydzień). Piszcie normalnie, jak do człowieka.'),
       prefs,
       h('button.btn', { disabled: !online, onclick: () => updateHousehold(app, { ai_preferences: prefs.value.trim() }) }, 'Zapisz upodobania'),
     );

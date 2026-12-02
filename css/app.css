@@ -574,3 +574,16 @@ ol.steps li::marker { font-weight: 700; color: var(--pink-ink); }
 .wk-ing { grid-template-columns: 1fr auto; }
 .wk-ing.off .wk-qty { visibility: visible; }
 .wk-qty { font-weight: 700; color: var(--green-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- krok 7: asystent AI ---- */
+.ai-btn { width: 100%; margin: 4px 0 12px; }
+.ai-draft { display: grid; gap: 10px; margin-top: 12px; }
+.ai-msg { background: var(--surface-2, rgba(127,127,127,.12)); padding: 10px 12px; border-radius: 12px; }
+.ai-day h4 { margin: 8px 0 6px; text-transform: capitalize; }
+.ai-card { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; padding: 10px 12px; border-radius: 12px; border: 1px dashed currentColor; opacity: .95; margin-bottom: 6px; }
+.ai-card.custom { border-style: dotted; }
+.ai-card-main { flex: 1; min-width: 0; }
+.ai-card-main p { margin: 2px 0 0; }
+.ai-refine { display: flex; gap: 8px; }
+.ai-refine input { flex: 1; min-width: 0; }
+.btn.sm { padding: 4px 10px; min-height: 0; }

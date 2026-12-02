@@ -11,6 +11,7 @@ import { stepper } from './app.js';
 import { recipeNutrition, normUnit, NEGLIGIBLE } from './nutrition.js';
 import { addToList, sumQty } from './list.js';
 import { openAddToListFor, matchProduct } from './recipes.js';
+import { openPlanner } from './ai.js';
 
 let app = null;
 let rootEl = null;
@@ -117,6 +118,7 @@ function paint() {
       h('button.btn.primary.grow', { type: 'button', onclick: () => openWeekToList(days) }, icon('list', 18),
         cooked.length ? `Składniki tygodnia (${cooked.length})` : 'Składniki tygodnia'),
     ),
+    h('button.btn.ai-btn', { type: 'button', onclick: () => openAi() }, '✨ Zaplanuj z AI'),
     ...days.map((d) => dayCard(d, today)),
   );
 }
@@ -394,6 +396,39 @@ function openWeekToList(days) {
       },
     }, 'Zatwierdź')),
   ]);
+}
+
+// ---------------------------------------------------------------------
+// Asystent AI (szkic → zatwierdzenie)
+// ---------------------------------------------------------------------
+
+function openAi() {
+  openPlanner({
+    app,
+    plan: () => cache.plan,
+    recipes: () => cache.recipes,
+    slots: configuredSlots,
+    kcal: (id) => { const r = cache.rm.get(id); if (!r?.ingredients?.length) return null; const n = recipeNutrition(r, cache.pm); return `${n.complete ? '' : '≥ '}${fmt(n.perServing.kcal, 0)} kcal`; },
+    kcalNum: (id) => { const r = cache.rm.get(id); if (!r?.ingredients?.length) return null; const n = recipeNutrition(r, cache.pm); return Math.round(n.perServing.kcal); },
+    nextSort,
+    defaultServings,
+    pushPlan: (row) => cache.plan.push(row),
+    onSaved: (rows, skipped) => {
+      paint();
+      const cooks = rows.filter((e) => !e.leftover_of && e.recipe_id);
+      const note = skipped ? ` (pominięto ${skipped} — pora zajęta)` : '';
+      if (!rows.length) { toast(`Nic nie dodano${note}`); return; }
+      toast(`Dodano do grafiku: ${rows.length}${note}`, cooks.length ? {
+        action: 'Składniki → lista', ms: 9000,
+        onAction: () => {
+          const dates = [...new Set(cooks.map((e) => e.date))].sort();
+          const mon = mondayOf(parseYmd(dates[0]));
+          const span = Math.ceil((parseYmd(dates[dates.length - 1]) - mon) / 864e5) + 1;
+          openWeekToList(Array.from({ length: Math.max(7, span) }, (_, i) => addDays(mon, i)));
+        },
+      } : undefined);
+    },
+  });
 }
 
 // ---------------------------------------------------------------------
