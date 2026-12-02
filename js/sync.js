@@ -20,6 +20,7 @@ let running = false;
 let again = false;
 let timer = null;
 let pushTimer = null;
+let rejectedMsg = null;
 
 export const state = {
   online: navigator.onLine,
@@ -45,6 +46,10 @@ export async function start(client, householdId) {
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('chef:local-write', schedulePush);
   timer = setInterval(() => document.visibilityState === 'visible' && syncNow(), 30_000);
+
+  // Zmiany zgubione przez dawny błąd (odrzucone przez NOT NULL) — zastosuj ponownie
+  const lost = await db.takeRejected((r) => /null value|not-null/i.test(r.error || ''));
+  for (const r of lost) await db.save(r.entry.table, r.entry.patch, hid);
 
   subscribe();
   syncNow();
@@ -101,10 +106,10 @@ export async function syncNow() {
   try {
     do {
       again = false;
-      await push();
+      rejectedMsg = await push();
       await pull();
     } while (again);
-    state.lastError = null;
+    state.lastError = rejectedMsg ? `Serwer odrzucił zmianę: ${rejectedMsg}` : null;
     state.lastSync = await db.meta('last_sync_at', new Date().toISOString());
   } catch (e) {
     console.warn('[sync]', e);
@@ -121,17 +126,37 @@ export async function syncNow() {
 
 async function push() {
   const entries = await db.outboxAll();
+  let rejected = null;
   for (const entry of entries) {
-    const { error } = await sb.from(entry.table).upsert(entry.patch, { onConflict: 'id' });
+    const { error } = await sendEntry(entry);
     if (error) {
       // Błąd sieci → przerwij i spróbuj później. Błąd danych (np. walidacja) →
       // odłóż wpis na bok, żeby jeden zły rekord nie blokował całej kolejki.
       if (isNetworkError(error)) throw error;
       console.error('[sync] odrzucony zapis', entry, error);
       await db.meta(`rejected:${entry.key}`, { entry, error: error.message, at: Date.now() });
+      rejected = rejected || error.message;
     }
     await db.outboxAck(entry);
   }
+  return rejected;
+}
+
+// Najpierw zwykła zmiana istniejącego rekordu (tylko zmienione pola).
+// Uwaga: upsert samych zmienionych pól NIE działa — baza sprawdza kolumny NOT NULL
+// (np. name) już dla „wstawianego” wiersza, więc odrzuca każdą częściową zmianę.
+// Jeśli rekordu na serwerze jeszcze nie ma, wysyłamy go w całości.
+async function sendEntry(entry) {
+  const { id, household_id, ...fields } = entry.patch;
+  if (Object.keys(fields).length) {
+    const upd = await sb.from(entry.table).update(fields).eq('id', entry.id).select('id');
+    if (upd.error) return { error: upd.error };
+    if (upd.data?.length) return {};
+  }
+  const row = await db.get(entry.table, entry.id);
+  if (!row) return {};
+  const full = Object.fromEntries(Object.entries(row).filter(([k]) => !k.startsWith('_') && !['created_at', 'updated_at', 'updated_by'].includes(k)));
+  return sb.from(entry.table).upsert(full, { onConflict: 'id' });
 }
 
 function isNetworkError(error) {

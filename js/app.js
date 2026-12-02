@@ -4,7 +4,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 // Wersja aplikacji (config.js zostaje nietknięty przy aktualizacjach)
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.5.1';
 import * as db from './db.js';
 import * as sync from './sync.js';
 import { h, icon, chefHat, toast, fmtAgo, errText } from './ui.js';

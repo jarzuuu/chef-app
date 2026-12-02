@@ -5,7 +5,7 @@
 //  * zapytania do Supabase (dane, logowanie, realtime): NIGDY nie są cache'owane
 // Przy większych zmianach podbij VERSION — stare pliki zostaną usunięte.
 // =====================================================================
-const VERSION = 'chef-v0.5.0';
+const VERSION = 'chef-v0.5.1';
 
 const SHELL = [
   './',

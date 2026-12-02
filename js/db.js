@@ -154,6 +154,20 @@ export async function meta(k, v) {
   return v;
 }
 
+// Odrzucone zapisy (meta 'rejected:*'); zwraca i usuwa te, które spełniają warunek
+export async function takeRejected(pred) {
+  const db = await open();
+  const tx = db.transaction('meta', 'readwrite');
+  const store = tx.objectStore('meta');
+  const all = await req(store.getAll());
+  const out = [];
+  for (const m of all) {
+    if (m.k.startsWith('rejected:') && pred(m.v)) { out.push(m.v); store.delete(m.k); }
+  }
+  await done(tx);
+  return out;
+}
+
 // Wylogowanie / zmiana domu: czyścimy wszystko lokalnie
 export async function clearAll() {
   const db = await open();
